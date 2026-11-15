@@ -1,0 +1,60 @@
+package io.github.dearonski.deadline.data
+
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.Update
+import kotlinx.coroutines.flow.Flow
+
+private const val SELECT_TASK_WITH_SUBJECT =
+    "SELECT tasks.*, subjects.name AS subjectName FROM tasks " +
+        "INNER JOIN subjects ON subjects.id = tasks.subjectId"
+
+@Dao
+interface SubjectDao {
+    @Query(
+        "SELECT subjects.id, subjects.name, COUNT(tasks.id) AS activeCount FROM subjects " +
+            "LEFT JOIN tasks ON tasks.subjectId = subjects.id AND tasks.status != 'DONE' " +
+            "GROUP BY subjects.id ORDER BY subjects.name COLLATE NOCASE",
+    )
+    fun observeWithActiveCount(): Flow<List<SubjectWithActiveCount>>
+
+    @Query("SELECT * FROM subjects ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<SubjectEntity>>
+
+    @Query("SELECT * FROM subjects WHERE name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun findByName(name: String): SubjectEntity?
+
+    @Insert
+    suspend fun insert(subject: SubjectEntity): Long
+}
+
+@Dao
+interface TaskDao {
+    @Query("$SELECT_TASK_WITH_SUBJECT WHERE tasks.status != 'DONE' ORDER BY tasks.deadlineAt")
+    fun observeActive(): Flow<List<TaskWithSubject>>
+
+    @Query("$SELECT_TASK_WITH_SUBJECT WHERE tasks.status = 'DONE' ORDER BY tasks.deadlineAt DESC")
+    fun observeDone(): Flow<List<TaskWithSubject>>
+
+    @Query("$SELECT_TASK_WITH_SUBJECT WHERE tasks.id = :id")
+    fun observeById(id: Long): Flow<TaskWithSubject?>
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    suspend fun getById(id: Long): TaskEntity?
+
+    @Query("SELECT * FROM tasks WHERE status != 'DONE' AND reminder != 'NONE'")
+    suspend fun getActiveWithReminder(): List<TaskEntity>
+
+    @Insert
+    suspend fun insert(task: TaskEntity): Long
+
+    @Update
+    suspend fun update(task: TaskEntity)
+
+    @Query("UPDATE tasks SET status = :status WHERE id = :id")
+    suspend fun updateStatus(id: Long, status: TaskStatus)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun deleteById(id: Long)
+}
