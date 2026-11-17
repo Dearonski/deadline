@@ -22,11 +22,17 @@ interface SubjectDao {
     @Query("SELECT * FROM subjects ORDER BY name COLLATE NOCASE")
     fun observeAll(): Flow<List<SubjectEntity>>
 
+    @Query("SELECT * FROM subjects WHERE id = :id")
+    fun observeById(id: Long): Flow<SubjectEntity?>
+
     @Query("SELECT * FROM subjects WHERE name = :name COLLATE NOCASE LIMIT 1")
     suspend fun findByName(name: String): SubjectEntity?
 
     @Insert
     suspend fun insert(subject: SubjectEntity): Long
+
+    @Query("DELETE FROM subjects")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -39,6 +45,12 @@ interface TaskDao {
 
     @Query("$SELECT_TASK_WITH_SUBJECT WHERE tasks.id = :id")
     fun observeById(id: Long): Flow<TaskWithSubject?>
+
+    @Query("$SELECT_TASK_WITH_SUBJECT WHERE tasks.subjectId = :subjectId ORDER BY tasks.deadlineAt")
+    fun observeBySubject(subjectId: Long): Flow<List<TaskWithSubject>>
+
+    @Query("SELECT * FROM tasks WHERE deadlineAt >= :from AND deadlineAt < :to")
+    fun observeBetween(from: Long, to: Long): Flow<List<TaskEntity>>
 
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getById(id: Long): TaskEntity?
@@ -57,4 +69,7 @@ interface TaskDao {
 
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAll()
 }

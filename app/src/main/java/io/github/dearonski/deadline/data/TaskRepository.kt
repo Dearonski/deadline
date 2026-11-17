@@ -12,17 +12,25 @@ class TaskRepository(database: DeadlineDatabase) {
 
     fun observeTask(id: Long): Flow<TaskWithSubject?> = tasks.observeById(id)
 
+    fun observeTasksOfSubject(subjectId: Long): Flow<List<TaskWithSubject>> =
+        tasks.observeBySubject(subjectId)
+
+    fun observeTasksBetween(from: Long, to: Long): Flow<List<TaskEntity>> =
+        tasks.observeBetween(from, to)
+
     fun observeSubjects(): Flow<List<SubjectEntity>> = subjects.observeAll()
+
+    fun observeSubject(id: Long): Flow<SubjectEntity?> = subjects.observeById(id)
 
     fun observeSubjectsWithActiveCount(): Flow<List<SubjectWithActiveCount>> =
         subjects.observeWithActiveCount()
 
-    suspend fun addSubjectIfAbsent(name: String): Boolean {
+    suspend fun subjectExists(name: String): Boolean = subjects.findByName(name.trim()) != null
+
+    suspend fun findOrCreateSubject(name: String): Long {
         val trimmed = name.trim()
         require(trimmed.isNotEmpty())
-        if (subjects.findByName(trimmed) != null) return false
-        subjects.insert(SubjectEntity(name = trimmed))
-        return true
+        return subjects.findByName(trimmed)?.id ?: subjects.insert(SubjectEntity(name = trimmed))
     }
 
     suspend fun getTask(id: Long): TaskEntity? = tasks.getById(id)
@@ -38,4 +46,9 @@ class TaskRepository(database: DeadlineDatabase) {
     suspend fun setStatus(id: Long, status: TaskStatus) = tasks.updateStatus(id, status)
 
     suspend fun deleteTask(id: Long) = tasks.deleteById(id)
+
+    suspend fun deleteEverything() {
+        tasks.deleteAll()
+        subjects.deleteAll()
+    }
 }
