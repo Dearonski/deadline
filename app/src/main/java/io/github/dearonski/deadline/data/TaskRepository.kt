@@ -2,7 +2,15 @@ package io.github.dearonski.deadline.data
 
 import kotlinx.coroutines.flow.Flow
 
-class TaskRepository(database: DeadlineDatabase) {
+interface Reminders {
+    fun sync(task: TaskEntity)
+    fun cancel(taskId: Long)
+}
+
+class TaskRepository(
+    database: DeadlineDatabase,
+    private val reminders: Reminders,
+) {
     private val subjects = database.subjectDao()
     private val tasks = database.taskDao()
 
@@ -35,20 +43,31 @@ class TaskRepository(database: DeadlineDatabase) {
 
     suspend fun getTask(id: Long): TaskEntity? = tasks.getById(id)
 
-    suspend fun saveTask(task: TaskEntity): Long =
-        if (task.id == 0L) {
-            tasks.insert(task)
-        } else {
-            tasks.update(task)
-            task.id
-        }
+    suspend fun getTaskWithSubject(id: Long): TaskWithSubject? = tasks.getWithSubject(id)
 
-    suspend fun setStatus(id: Long, status: TaskStatus) = tasks.updateStatus(id, status)
+    suspend fun saveTask(task: TaskEntity): Long {
+        val id = if (task.id == 0L) tasks.insert(task) else task.id.also { tasks.update(task) }
+        reminders.sync(task.copy(id = id))
+        return id
+    }
 
-    suspend fun deleteTask(id: Long) = tasks.deleteById(id)
+    suspend fun setStatus(id: Long, status: TaskStatus) {
+        tasks.updateStatus(id, status)
+        tasks.getById(id)?.let(reminders::sync)
+    }
+
+    suspend fun deleteTask(id: Long) {
+        reminders.cancel(id)
+        tasks.deleteById(id)
+    }
 
     suspend fun deleteEverything() {
+        tasks.getAllIds().forEach(reminders::cancel)
         tasks.deleteAll()
         subjects.deleteAll()
+    }
+
+    suspend fun resyncReminders() {
+        tasks.getActiveWithReminder().forEach(reminders::sync)
     }
 }

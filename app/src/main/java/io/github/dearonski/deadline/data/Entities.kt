@@ -15,6 +15,9 @@ enum class ReminderOffset(val minutes: Long) {
     DAY_1(24 * 60),
 }
 
+fun reminderAt(deadlineAt: Long, reminder: ReminderOffset): Long? =
+    if (reminder == ReminderOffset.NONE) null else deadlineAt - reminder.minutes * 60_000
+
 @Entity(
     tableName = "subjects",
     indices = [Index(value = ["name"], unique = true)],

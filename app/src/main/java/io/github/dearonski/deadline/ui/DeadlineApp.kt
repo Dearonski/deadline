@@ -25,12 +25,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.dearonski.deadline.BuildConfig
 import io.github.dearonski.deadline.R
 import io.github.dearonski.deadline.ui.edit.TaskEditScreen
-import io.github.dearonski.deadline.ui.settings.DemoDataSection
 import io.github.dearonski.deadline.ui.list.TaskListScreen
+import io.github.dearonski.deadline.ui.settings.DemoDataSection
 import io.github.dearonski.deadline.ui.settings.SettingsScreen
 import io.github.dearonski.deadline.ui.subjects.SubjectsScreen
 import io.github.dearonski.deadline.ui.task.TaskDetailScreen
@@ -87,7 +88,7 @@ fun DeadlineApp() {
             composable<SubjectsRoute> {
                 SubjectsScreen(onOpenSubject = { navController.navigate(TaskListRoute(it)) })
             }
-            composable<TaskRoute> { entry ->
+            composable<TaskRoute>(deepLinks = listOf(navDeepLink<TaskRoute>(basePath = "deadline://task"))) { entry ->
                 val route = entry.toRoute<TaskRoute>()
                 TaskDetailScreen(
                     taskId = route.taskId,

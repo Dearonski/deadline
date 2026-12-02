@@ -55,6 +55,12 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getById(id: Long): TaskEntity?
 
+    @Query("$SELECT_TASK_WITH_SUBJECT WHERE tasks.id = :id")
+    suspend fun getWithSubject(id: Long): TaskWithSubject?
+
+    @Query("SELECT id FROM tasks")
+    suspend fun getAllIds(): List<Long>
+
     @Query("SELECT * FROM tasks WHERE status != 'DONE' AND reminder != 'NONE'")
     suspend fun getActiveWithReminder(): List<TaskEntity>
 

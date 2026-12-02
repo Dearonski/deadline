@@ -2,6 +2,7 @@ package io.github.dearonski.deadline.ui.format
 
 import io.github.dearonski.deadline.data.ReminderOffset
 import io.github.dearonski.deadline.data.TaskStatus
+import io.github.dearonski.deadline.data.reminderAt
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -99,9 +100,6 @@ val ReminderOffset.label: String
         ReminderOffset.HOURS_3 -> "За 3 часа"
         ReminderOffset.DAY_1 -> "За сутки"
     }
-
-fun reminderAt(deadlineAt: Long, reminder: ReminderOffset): Long? =
-    if (reminder == ReminderOffset.NONE) null else deadlineAt - reminder.minutes * 60_000
 
 fun formatReminder(
     deadlineAt: Long,
