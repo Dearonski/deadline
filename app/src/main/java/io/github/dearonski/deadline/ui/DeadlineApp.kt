@@ -32,6 +32,7 @@ import io.github.dearonski.deadline.R
 import io.github.dearonski.deadline.ui.edit.TaskEditScreen
 import io.github.dearonski.deadline.ui.list.TaskListScreen
 import io.github.dearonski.deadline.ui.settings.DemoDataSection
+import io.github.dearonski.deadline.ui.settings.RemindersSection
 import io.github.dearonski.deadline.ui.settings.SettingsScreen
 import io.github.dearonski.deadline.ui.subjects.SubjectsScreen
 import io.github.dearonski.deadline.ui.task.TaskDetailScreen
@@ -115,6 +116,7 @@ fun DeadlineApp() {
             }
             composable<SettingsRoute> {
                 SettingsScreen(onBack = { navController.popBackStack() }) {
+                    RemindersSection()
                     if (BuildConfig.DEBUG) DemoDataSection(onDone = { navController.popBackStack() })
                 }
             }

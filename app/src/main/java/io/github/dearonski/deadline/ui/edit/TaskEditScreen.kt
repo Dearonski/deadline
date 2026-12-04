@@ -47,6 +47,7 @@ import io.github.dearonski.deadline.ui.components.TopBar
 import io.github.dearonski.deadline.ui.format.formatDate
 import io.github.dearonski.deadline.ui.format.formatTime
 import io.github.dearonski.deadline.ui.format.label
+import io.github.dearonski.deadline.ui.settings.rememberNotificationPermissionRequest
 import io.github.dearonski.deadline.ui.theme.Blue
 import io.github.dearonski.deadline.ui.theme.InkSecondary
 import io.github.dearonski.deadline.ui.theme.White
@@ -63,6 +64,13 @@ fun TaskEditScreen(taskId: Long, presetSubjectId: Long, onDone: () -> Unit) {
     val subjects by viewModel.subjects.collectAsStateWithLifecycle()
     val form = viewModel.form
     var picker by remember { mutableStateOf<Picker?>(null) }
+    val requestNotifications = rememberNotificationPermissionRequest { onDone() }
+    val save = {
+        viewModel.save {
+            val asked = form.reminder != ReminderOffset.NONE && requestNotifications()
+            if (!asked) onDone()
+        }
+    }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         TopBar(title = if (viewModel.isNew) "Новая задача" else "Изменить задачу", onBack = onDone)
@@ -132,7 +140,7 @@ fun TaskEditScreen(taskId: Long, presetSubjectId: Long, onDone: () -> Unit) {
             )
 
             Spacer(Modifier.height(24.dp))
-            PrimaryButton("Сохранить задачу", { viewModel.save(onDone) })
+            PrimaryButton("Сохранить задачу", save)
             Spacer(Modifier.height(12.dp))
             SecondaryButton("Отмена", onDone)
             Spacer(Modifier.height(24.dp))
