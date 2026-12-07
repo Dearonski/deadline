@@ -43,7 +43,13 @@ fun minuteTicker(): Flow<Long> = flow {
 inline fun <reified VM : ViewModel> appViewModel(
     key: String? = null,
     crossinline create: (TaskRepository) -> VM,
+): VM = appViewModelOf(key) { create(it.repository) }
+
+@Composable
+inline fun <reified VM : ViewModel> appViewModelOf(
+    key: String? = null,
+    crossinline create: (DeadlineApplication) -> VM,
 ): VM {
-    val repository = (LocalContext.current.applicationContext as DeadlineApplication).repository
-    return viewModel(key = key) { create(repository) }
+    val app = LocalContext.current.applicationContext as DeadlineApplication
+    return viewModel(key = key) { create(app) }
 }

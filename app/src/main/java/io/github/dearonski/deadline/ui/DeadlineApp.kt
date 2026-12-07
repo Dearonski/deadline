@@ -29,6 +29,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.dearonski.deadline.BuildConfig
 import io.github.dearonski.deadline.R
+import io.github.dearonski.deadline.share.ServerSection
 import io.github.dearonski.deadline.ui.edit.TaskEditScreen
 import io.github.dearonski.deadline.ui.list.TaskListScreen
 import io.github.dearonski.deadline.ui.settings.DemoDataSection
@@ -117,6 +118,7 @@ fun DeadlineApp() {
             composable<SettingsRoute> {
                 SettingsScreen(onBack = { navController.popBackStack() }) {
                     RemindersSection()
+                    ServerSection()
                     if (BuildConfig.DEBUG) DemoDataSection(onDone = { navController.popBackStack() })
                 }
             }

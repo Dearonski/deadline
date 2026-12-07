@@ -6,6 +6,9 @@ plugins {
     alias(libs.plugins.room3)
 }
 
+fun shareServerUrl(fallback: String): String =
+    "\"" + providers.gradleProperty("deadline.shareServerUrl").getOrElse(fallback) + "\""
+
 android {
     namespace = "io.github.dearonski.deadline"
     compileSdk {
@@ -23,7 +26,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "DEFAULT_SHARE_SERVER_URL", shareServerUrl("http://10.0.2.2:3000"))
+        }
         release {
+            buildConfigField("String", "DEFAULT_SHARE_SERVER_URL", shareServerUrl(""))
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
