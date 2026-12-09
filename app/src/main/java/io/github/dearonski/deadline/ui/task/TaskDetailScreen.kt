@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.dearonski.deadline.R
+import io.github.dearonski.deadline.share.ShareTaskDialog
 import io.github.dearonski.deadline.data.TaskRepository
 import io.github.dearonski.deadline.data.TaskStatus
 import io.github.dearonski.deadline.data.TaskWithSubject
@@ -82,16 +83,17 @@ fun TaskDetailScreen(
     taskId: Long,
     onBack: () -> Unit,
     onEdit: () -> Unit,
-    extraActions: @Composable (TaskWithSubject) -> Unit = {},
 ) {
     val viewModel = appViewModel(key = "task-$taskId") { TaskDetailViewModel(taskId, it) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf(false) }
     val item = state.task
 
     Column(Modifier.fillMaxSize()) {
         TopBar(title = "Задача", onBack = onBack) {
             if (item != null) {
+                AppIconButton(R.drawable.ic_share, "Поделиться", { sharing = true })
                 AppIconButton(R.drawable.ic_edit, "Изменить", onEdit)
                 AppIconButton(R.drawable.ic_trash, "Удалить", { confirmDelete = true })
             }
@@ -139,9 +141,7 @@ fun TaskDetailScreen(
                 Spacer(Modifier.height(12.dp))
                 DeadlineCard { Text(task.note, style = MaterialTheme.typography.bodyLarge) }
             }
-            Spacer(Modifier.height(16.dp))
-            extraActions(item)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(32.dp))
         }
         Column(Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp)) {
             if (task.status == TaskStatus.DONE) {
@@ -150,6 +150,10 @@ fun TaskDetailScreen(
                 PrimaryButton("Отметить сданным", { viewModel.setStatus(TaskStatus.DONE) })
             }
         }
+    }
+
+    if (sharing && item != null) {
+        ShareTaskDialog(item, onDismiss = { sharing = false })
     }
 
     if (confirmDelete) {
