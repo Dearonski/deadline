@@ -61,6 +61,13 @@ interface TaskDao {
     @Query("SELECT id FROM tasks")
     suspend fun getAllIds(): List<Long>
 
+    @Query(
+        """SELECT tasks.id FROM tasks INNER JOIN subjects ON subjects.id = tasks.subjectId
+        WHERE subjects.name = :subjectName COLLATE NOCASE AND tasks.title = :title AND tasks.deadlineAt = :deadlineAt
+        LIMIT 1""",
+    )
+    suspend fun findSame(subjectName: String, title: String, deadlineAt: Long): Long?
+
     @Query("SELECT * FROM tasks WHERE status != 'DONE' AND reminder != 'NONE'")
     suspend fun getActiveWithReminder(): List<TaskEntity>
 

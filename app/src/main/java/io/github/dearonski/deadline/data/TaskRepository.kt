@@ -45,6 +45,9 @@ class TaskRepository(
 
     suspend fun getTaskWithSubject(id: Long): TaskWithSubject? = tasks.getWithSubject(id)
 
+    suspend fun findSameTask(subjectName: String, title: String, deadlineAt: Long): Long? =
+        tasks.findSame(subjectName.trim(), title.trim(), deadlineAt)
+
     suspend fun saveTask(task: TaskEntity): Long {
         val id = if (task.id == 0L) tasks.insert(task) else task.id.also { tasks.update(task) }
         reminders.sync(task.copy(id = id))

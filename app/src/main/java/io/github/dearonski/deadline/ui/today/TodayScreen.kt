@@ -90,6 +90,7 @@ fun TodayScreen(
     onAddTask: () -> Unit,
     onOpenAll: () -> Unit,
     onOpenSettings: () -> Unit,
+    onImport: () -> Unit,
 ) {
     val viewModel = appViewModel { TodayViewModel(it) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -102,6 +103,7 @@ fun TodayScreen(
         ) {
             item {
                 ScreenTitle(title = "Дедлайн", subtitle = formatDayHeader(state.now)) {
+                    AppIconButton(R.drawable.ic_key, "Добавить по коду", onImport, tint = InkSecondary)
                     AppIconButton(R.drawable.ic_settings, "Настройки", onOpenSettings, tint = InkSecondary)
                 }
             }

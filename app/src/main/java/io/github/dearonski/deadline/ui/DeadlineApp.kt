@@ -29,6 +29,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import io.github.dearonski.deadline.BuildConfig
 import io.github.dearonski.deadline.R
+import io.github.dearonski.deadline.share.ImportScreen
 import io.github.dearonski.deadline.share.ServerSection
 import io.github.dearonski.deadline.ui.edit.TaskEditScreen
 import io.github.dearonski.deadline.ui.list.TaskListScreen
@@ -63,6 +64,9 @@ data class EditTaskRoute(val taskId: Long = 0L, val subjectId: Long = 0L)
 @Serializable
 data class TaskListRoute(val subjectId: Long = 0L)
 
+@Serializable
+object ImportRoute
+
 @Composable
 fun DeadlineApp() {
     val navController = rememberNavController()
@@ -85,6 +89,7 @@ fun DeadlineApp() {
                     onAddTask = { navController.navigate(EditTaskRoute()) },
                     onOpenAll = { navController.navigate(TaskListRoute()) },
                     onOpenSettings = { navController.navigate(SettingsRoute) },
+                    onImport = { navController.navigate(ImportRoute) },
                 )
             }
             composable<SubjectsRoute> {
@@ -113,6 +118,14 @@ fun DeadlineApp() {
                     onBack = { navController.popBackStack() },
                     onOpenTask = { navController.navigate(TaskRoute(it)) },
                     onAddTask = { navController.navigate(EditTaskRoute(subjectId = route.subjectId)) },
+                )
+            }
+            composable<ImportRoute> {
+                ImportScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTask = { id ->
+                        navController.navigate(TaskRoute(id)) { popUpTo<ImportRoute> { inclusive = true } }
+                    },
                 )
             }
             composable<SettingsRoute> {
