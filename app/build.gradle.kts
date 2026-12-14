@@ -45,6 +45,7 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".debug"
             buildConfigField("String", "DEFAULT_SHARE_SERVER_URL", shareServerUrl("http://10.0.2.2:3000"))
         }
         release {
