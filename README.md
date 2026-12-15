@@ -123,4 +123,6 @@ erDiagram
 
 ## Дизайн
 
+Исходники макетов из Figma и UI-kit (рабочее название «В срок», автор Матвей Алесин) выложены в [docs/design/](docs/design/).
+
 Экраны сделаны по макету и UI-kit в Figma: цвета, шрифт Inter, карточки и кнопки. Шрифт Inter распространяется по лицензии SIL Open Font License, текст лицензии — в `licenses/Inter-OFL.txt`.
